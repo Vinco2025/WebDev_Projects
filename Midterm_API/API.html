@@ -26,7 +26,7 @@
                 </div>
 
                 <div class="col-md-8">
-                    <ul class="nav justify-content-center justify-content-md-end">
+                    <ul class="nav justify-content-center justify-content-md-end align-items-center">
                         <li class="nav-item">
                             <a class="nav-link text-white fw-semibold active" href="#" onclick="switchTab('agents', this)">Agents</a>
                         </li>
@@ -35,6 +35,10 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-white-50" href="#" onclick="switchTab('arsenal', this)">Arsenal</a>
+                        </li>
+                        <li class="nav-item d-none d-md-block ms-md-2">
+                            <button type="button" class="btn btn-sm btn-outline-light fw-semibold"
+                                data-bs-toggle="modal" data-bs-target="#qrModal">View on phone</button>
                         </li>
                     </ul>
                 </div>
@@ -114,6 +118,23 @@
         </div>
     </div>
 
+    <div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title" id="qrModalLabel">View on phone</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="d-inline-block bg-white p-2 rounded">
+                        <img id="qrImage" alt="QR code: scan to open this Valorant page on your phone" width="220" height="220" class="d-block">
+                    </div>
+                    <p class="small text-secondary mt-3 mb-0">Scan to view on phone.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
@@ -129,34 +150,35 @@
         const perPageLoad = 8;
         let lastPage = 1;
         let currentTab = 'agents';
-
         let cachedMaps = null;
         let cachedArsenal = null;
-
         const elParent = document.getElementById("parent");
         const elCurrentPage = document.getElementById("currentPage");
         const elBtnPrev = document.getElementById("btnPrev");
         const elBtnNext = document.getElementById("btnNext");
-
+        const PUBLIC_URL = "https://vinco2025.github.io/WebDev_Projects/Midterm_API/API.html";
+        document.getElementById("qrModal").addEventListener("show.bs.modal", () => {
+            const img = document.getElementById("qrImage");
+            if (!img.getAttribute("src")) {
+                img.src = "https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=0&data=" +
+                        encodeURIComponent(PUBLIC_URL);
+            }
+        });
         function capitalize(str) {
             if (!str) return '';
             return str.charAt(0).toUpperCase() + str.slice(1);
         }
-
         function switchTab(tab, element) {
             currentTab = tab;
-
             document.querySelectorAll('.nav-link').forEach(el => {
                 el.classList.remove('text-white', 'fw-semibold', 'active');
                 el.classList.add('text-white-50');
             });
             element.classList.remove('text-white-50');
             element.classList.add('text-white', 'fw-semibold', 'active');
-
             document.getElementById('agentControls').style.display = (tab === 'agents') ? 'block' : 'none';
             document.getElementById('mapsControls').style.display = (tab === 'maps') ? 'block' : 'none';
             document.getElementById('arsenalsControls').style.display = (tab === 'arsenal') ? 'block' : 'none';
-
             if (tab === 'agents') {
                 renderPage();
             } else if (tab === 'maps') {
@@ -165,7 +187,6 @@
                 getArsenal();
             }
         }
-
         const getAgents = async () => {
             try {
                 const response = await fetch('https://valorant-api.com/v1/agents?isPlayableCharacter=true');
@@ -177,34 +198,17 @@
                 renderPage();
             } catch (error) {
                 console.error("Error fetching Valorant agents:", error);
-                elParent.innerHTML = `
-                    <div class="col-12 col-md-6 col-lg-3 mb-4">
-                        <div class="card shadow-sm bg-dark text-white border-secondary h-100 d-flex flex-column justify-content-between p-3">
-                            <img src="${agent.displayIcon}" class="card-img-top" alt="${agent.displayName}" style="height: 200px; object-fit: contain;">
-                            <div class="card-body text-center">
-                                <h5 class="card-title fw-bold text-danger">${agent.displayName}</h5>
-                                <p class="card-text small text-secondary">${agent.role ? agent.role.displayName : 'Unknown Role'}</p>
-                                <!-- Links to viewagent.html carrying the specific agent's UUID -->
-                                <a href="viewagent.html?uuid=${agent.uuid}" class="btn btn-danger btn-sm w-100 mt-2">View Info</a>
-                            </div>
-                        </div>
-                    </div>
-                `;
+                elParent.innerHTML = `<div class="col-12 text-center text-danger py-5"><h5>Failed to load agents.</h5></div>`;
             }
         };
-
         function renderPage() {
             if (currentTab !== 'agents') return;
             elParent.innerHTML = '';
-
             lastPage = Math.ceil(filteredAgents.length / perPageLoad) || 1;
             if (page > lastPage) page = lastPage;
             if (page < 1) page = 1;
-
             elCurrentPage.innerHTML = `${page} / ${lastPage}`;
-
             localStorage.setItem('valorantCurrentPage', page);
-
             if (filteredAgents.length === 0) {
                 elParent.innerHTML = `
                     <div class="col-12 text-center text-muted py-5">
@@ -214,18 +218,15 @@
                 updatePaginationControls();
                 return;
             }
-
             const startIndex = (page - 1) * perPageLoad;
             const endIndex = Math.min(startIndex + perPageLoad, filteredAgents.length);
             const currentSlice = filteredAgents.slice(startIndex, endIndex);
-
             currentSlice.forEach((agent) => {
                 const name = agent.displayName;
                 const role = agent.role ? agent.role.displayName : 'Unknown';
                 const roleIcon = agent.role ? agent.role.displayIcon : '';
                 const portrait = agent.displayIcon || agent.bustPortrait || '';
                 const description = agent.description || 'No data available.';
-
                 elParent.innerHTML += `
                     <div class="col-12 col-sm-6 col-lg-3">
                         <div class="card agent-card p-2 h-100" style="background-color: #1F2326; border: 1px solid #323A40;">
@@ -249,10 +250,8 @@
                     </div>
                 `;
             });
-
             updatePaginationControls();
         }
-
         async function getMaps() {
             if (cachedMaps) {
                 allMaps = cachedMaps;
@@ -260,14 +259,12 @@
                 renderMaps();
                 return;
             }
-
             elParent.innerHTML = `
                 <div class="col-12 text-center py-5">
                     <div class="spinner-border text-danger" style="width: 3rem; height: 3rem;" role="status"></div>
                     <div class="mt-3 text-secondary">Loading Valorant Maps...</div>
                 </div>
             `;
-
             try {
                 const response = await fetch('https://valorant-api.com/v1/maps');
                 const result = await response.json();
@@ -275,7 +272,6 @@
                 cachedMaps = result.data
                     .filter(m => m.splash)
                     .sort((a, b) => a.displayName.localeCompare(b.displayName));
-
                 allMaps = cachedMaps;
                 filteredMaps = [...allMaps];
                 renderMaps();
@@ -283,18 +279,14 @@
                 elParent.innerHTML = `<div class="col-12 text-center text-danger py-5"><h5>Failed to load maps.</h5></div>`;
             }
         }
-
         function renderMaps() {
             if (currentTab !== 'maps') return;
             elParent.innerHTML = '';
-
             const competitiveMapNames = ["Abyss", "Bind", "Corrode", "Haven", "Lotus", "Summit", "Sunset"];
-
             if (filteredMaps.length === 0) {
                 elParent.innerHTML = `<div class="col-12 text-center text-muted py-5"><h5>No maps found for this filter.</h5></div>`;
                 return;
             }
-
             filteredMaps.forEach(map => {
                 const name = map.displayName;
                 const splash = map.splash;
@@ -320,7 +312,6 @@
                 `;
             });
         }
-
         async function getArsenal() {
             if (cachedArsenal) {
                 allArsenal = cachedArsenal;
@@ -328,18 +319,15 @@
                 renderArsenal();
                 return;
             }
-
             elParent.innerHTML = `
                 <div class="col-12 text-center py-5">
                     <div class="spinner-border text-danger" style="width: 3rem; height: 3rem;" role="status"></div>
                     <div class="mt-3 text-secondary">Loading Valorant Arsenal...</div>
                 </div>
             `;
-
             try {
                 const response = await fetch('https://valorant-api.com/v1/weapons');
                 const result = await response.json();
-
                 cachedArsenal = result.data.sort((a, b) => a.displayName.localeCompare(b.displayName));
                 allArsenal = cachedArsenal;
                 filteredArsenal = [...allArsenal];
@@ -348,16 +336,13 @@
                 elParent.innerHTML = `<div class="col-12 text-center text-danger py-5"><h5>Failed to load arsenal.</h5></div>`;
             }
         }
-
         function renderArsenal() {
             if (currentTab !== 'arsenal') return;
             elParent.innerHTML = '';
-
             if (filteredArsenal.length === 0) {
                 elParent.innerHTML = `<div class="col-12 text-center text-muted py-5"><h5>No weapons found for this category.</h5></div>`;
                 return;
             }
-
             filteredArsenal.forEach(weapon => {
                 const name = weapon.displayName;
                 const icon = weapon.displayIcon;
@@ -366,9 +351,7 @@
                 if (rawCategory.includes('::')) {
                     rawCategory = rawCategory.split('::')[1];
                 }
-
                 const cost = weapon.shopData ? weapon.shopData.cost : 'N/A';
-
                 elParent.innerHTML += `
                     <div class="col-12 col-md-6 col-lg-3 mb-4">
                         <div class="card shadow-sm bg-dark text-white border-secondary text-center p-3 h-100 d-flex flex-column justify-content-between">
@@ -385,10 +368,8 @@
                 `;
             });
         }
-
         function filterArsenals() {
             const selectedVal = document.getElementById("arsenalFilter").value;
-
             if (selectedVal === "ALL") {
                 filteredArsenal = [...allArsenal];
             } else {
@@ -399,24 +380,20 @@
                     return category.includes(target) || (target === "rifles" && category.includes("assault"));
                 });
             }
-
             renderArsenal();
         }
-
         function updatePaginationControls() {
             if (page <= 1) {
                 elBtnPrev.classList.add('disabled');
             } else {
                 elBtnPrev.classList.remove('disabled');
             }
-
             if (page >= lastPage) {
                 elBtnNext.classList.add('disabled');
             } else {
                 elBtnNext.classList.remove('disabled');
             }
         }
-
         function filterRole() {
             const selectedRole = document.getElementById("roleFilter").value;
             if (selectedRole === "ALL") {
@@ -427,11 +404,9 @@
             page = 1;
             renderPage();
         }
-
         function filterMaps() {
             const selectedVal = document.getElementById("mapFilter").value;
             const competitiveMapNames = ["Abyss", "Bind", "Corrode", "Haven", "Lotus", "Summit", "Sunset"];
-
             if (selectedVal === "ALL") {
                 filteredMaps = [...allMaps];
             } else if (selectedVal === "COMPETITIVE") {
@@ -441,21 +416,18 @@
             }
             renderMaps();
         }
-
         function prev() {
             if (page > 1) {
                 page--;
                 renderPage();
             }
         }
-
         function next() {
             if (page < lastPage) {
                 page++;
                 renderPage();
             }
         }
-
         getAgents();
     </script>
 </body>
