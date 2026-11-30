@@ -9,9 +9,46 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
     <style>
+        .page-header { position: relative; }
+        .qr-corner {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 8px 8px 6px;       
+            background: #fff;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 2;
+        }
+        @media (min-width: 768px) {
+        .page-header {
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem !important;
+        }
+        }
+        @media (min-width: 992px) {
+            .page-header { min-height: 168px; }
+        }
+        #qrcode { width: 96px; height: 96px; display: block; }
+        .qr-label {
+            display: block;
+            margin-top: 6px;
+            font: 700 0.75rem/1 'Plus Jakarta Sans', sans-serif;
+            color: #111;
+        }
+        @media (min-width: 992px) {
+            #qrcode { width: 120px; height: 120px; }
+            .qr-label { font-size: 0.85rem; }
+        }
+        @media (max-width: 767.98px) {
+            .qr-corner { display: none; }
+        }
         @media (max-width: 991.98px) {
             .container-fluid {
-                max-width: 720px; 
+                max-width: 720px;   
                 margin-inline: auto;
             }
             .card {
@@ -33,7 +70,11 @@
 </head>
 <body class="bg-dark text-light">
     <div class="container-fluid py-3">
-        <div class="text-center mb-5">
+        <div class="page-header text-center mb-5">
+            <div class="qr-corner">
+                <img id="qrcode" alt="QR code: scan to view this gallery on your phone" width="120" height="120">
+                <span class="qr-label">View on phone</span>
+            </div>
             <h1 class="gallery-title mb-0" style="font-family: 'Plus Jakarta Sans', sans-serif;">Pokemon Gallery</h1>
         </div>
         <div class="row gx-2 gy-2 mb-2">
@@ -254,5 +295,15 @@
             </div>
         </div>
     </div>
+
+    <script>
+        const PUBLIC_URL = "https://vinco2025.github.io/WebDev_Projects/Project-1_BentoBox/BentoBox.html";
+        const isLocal = ["localhost", "127.0.0.1", ""].includes(location.hostname)
+                        || location.protocol === "file:";
+        const QR_TARGET = isLocal ? PUBLIC_URL : window.location.href.split("#")[0];
+        document.getElementById("qrcode").src =
+            "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=" +
+            encodeURIComponent(QR_TARGET);
+    </script>
 </body>
 </html>
