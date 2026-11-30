@@ -1,122 +1,192 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Projects Section | Portfolio</title>
-    <link rel="icon" type="image/png" href="Project-1_BentoBox/assets/images/New_Logo.png">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;750;800&display=swap" rel="stylesheet">
+    <title>Projects | DarkFrame Studio</title>
+    <link rel="icon" type="image/svg+xml" href="Project-1_BentoBox/assets/images/New_Logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-    
+
     <style>
+        :root {
+            --bs-body-bg: #0A0B14;
+            --bs-body-font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --bs-border-color: #262843;
+            --accent: #8285F7;
+        }
+        h1, h2 { font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em; }
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #020617;
-            color: #E5E7EB;
+            position: relative;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(800px 420px at 8% -8%, rgba(130, 133, 247, 0.28), transparent 65%),
+                radial-gradient(520px 300px at 92% 4%, rgba(244, 199, 123, 0.13), transparent 70%);
+            background-repeat: no-repeat;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: min(720px, 90vh);
+            z-index: -1;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(130, 133, 247, 0.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(130, 133, 247, 0.12) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(ellipse 75% 100% at 30% 0%, #000 20%, transparent 75%);
+            -webkit-mask-image: radial-gradient(ellipse 75% 100% at 30% 0%, #000 20%, transparent 75%);
+        }
+        body::after {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 2px;
+            pointer-events: none;
+            background: linear-gradient(90deg, transparent, #8285F7 25%, #F4C77B 60%, transparent);
+        }
+        .pokemon  { --accent: #FFCB05; --accent-rgb: 255, 203, 5;  --warm: #FF5A5F; }
+        .json     { --accent: #2DD4BF; --accent-rgb: 45, 212, 191; --warm: #2331cb; }
+        .valorant { --accent: #FF4655; --accent-rgb: 255, 70, 85;  --warm: #ECE8E1; }
+        .project {
+            --bs-card-bg: #12131F;
+            --bs-card-border-color: rgba(var(--accent-rgb), 0.28);
+            background-image: linear-gradient(150deg, rgba(var(--accent-rgb), 0.16), transparent 50%);
+            transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+        }
+        .project:hover {
+            --bs-card-border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.28) !important;
+        }
+        .btn-theme {
+            --bs-btn-color: #0A0B14;
+            --bs-btn-bg: var(--accent);
+            --bs-btn-border-color: var(--accent);
+            --bs-btn-hover-color: #0A0B14;
+            --bs-btn-hover-bg: var(--warm);
+            --bs-btn-hover-border-color: var(--warm);
+            --bs-btn-active-color: #0A0B14;
+            --bs-btn-active-bg: var(--warm);
+            --bs-btn-active-border-color: var(--warm);
+            --bs-btn-focus-shadow-rgb: var(--accent-rgb);
         }
         .tag {
-            display: inline-block;
-            background-color: #1E293B;
-            color: #6366F1;
-            font-size: 11px;
-            font-family: 'Poppins', sans-serif;
-            font-weight: 600;
-            padding: 5px;
-            border: 2px solid #6366F1;
-            border-radius: 20px;
+            --bs-border-color: rgba(var(--accent-rgb), 0.45);
+            background: rgba(var(--accent-rgb), 0.08);
+            color: var(--bs-body-color);
         }
-        .project-card {
-            background-color: #0F172A;
-            border: 1px solid #1E293B;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
-                        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
-                        border-color 0.3s ease;
+        .frame { position: relative; }
+        .frame::before, .frame::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--accent);
+            transition: width .35s ease, height .35s ease, border-color .35s ease;
         }
-        .project-card:hover {
-            transform: translateY(-6px);
-            border-color: #6366F1 !important;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 
-                        0 0 15px rgba(56, 189, 248, 0.15);
+        .frame::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+        .frame::after  { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+        .project:hover .frame::before, .project:hover .frame::after {
+            width: 56px;
+            height: 56px;
+            border-color: var(--warm);
         }
-        .coming-soon-card {
-            background-color: #0B0F19;
-            border: 1px dashed #1E293B;
-            opacity: 0.7;
+        .project:hover .frame img { transform: scale(1.04); }
+        .frame img { transition: transform .6s ease; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .project, .frame::before, .frame::after, .frame img { transition: none; }
         }
     </style>
 </head>
 <body>
-    <main class="container py-5">
-        <div class="text-center mb-5">
-            <h1 class="fw-bold mb-2" style="letter-spacing: -0.02em;">My Web-Development Projects</h1>
-            <p class="text-secondary">Explore my interactive web apps, design galleries, and frontend code.</p>
+    <header class="container pt-4 pb-4 pb-md-5">
+        <div class="d-flex justify-content-end">
+            <a class="btn btn-outline-light rounded-pill fw-bold px-4" href="https://vinco2025.github.io/projects.html">&larr; Back to Project</a>
         </div>
+        <h1 class="display-1 fw-bolder lh-1 mb-4 mt-md-5" style="max-width: 11ch;">Web Development Projects</h1>
+        <p class="lead text-secondary mb-0" style="max-width: 52ch;">Showcasing different projects each containing different lessons combine into more interactive, simple and gorgeeus design. You can visit each project to find that each project contain different code and rules.</p>
+    </header>
 
-        <div class="row row-cols-1 row-cols-md-3 g-4">
-            <div class="col">
-                <a class="card project-card h-100 text-decoration-none text-light p-0 overflow-hidden" href="Project-1_BentoBox/BentoBox.html">
-                    <div style="height: 180px; min-height: 180px; max-height: 180px;" class="overflow-hidden bg-black">
-                        <img src="Project-1_BentoBox/assets/images/BentoBox.png" alt="Pokemon BentoBox" class="w-100 h-100 object-fit-cover" draggable="false">
-                    </div>
-                    
-                    <div class="card-body d-flex flex-column justify-content-between p-3">
-                        <div>
-                            <h2 class="card-title h5 fw-bold mb-2">Pokemon BentoBox</h2>
-                            <p class="card-text text-secondary small">A responsive, Bento-style Pokémon gallery built with clean layouts, custom typography, and hover animations.</p>
-                        </div>
-                        <div class="mt-4 d-flex gap-1 flex-wrap align-items-center">
-                            <span class="tag">HTML</span>
-                            <span class="tag">Bootstrap 5</span>
-                            <span class="tag">Javascript</span>
-                            <span class="ms-auto tag">Explore &rarr;</span>
+    <main class="container pb-4">
+        <article class="card project pokemon rounded-4 shadow-lg mb-4">
+            <div class="card-body p-3 p-md-4 p-lg-5">
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-md-7">
+                        <div class="frame p-3">
+                            <div class="ratio bg-black overflow-hidden" style="--bs-aspect-ratio: 62.5%;">
+                                <img src="Project-1_BentoBox/assets/images/BentoBox.png" alt="Pokemon BentoBox gallery" class="object-fit-cover" draggable="false">
+                            </div>
                         </div>
                     </div>
-                </a>
+                    <div class="col-md-5">
+                        <h2 class="h1 fw-bold mb-3">Pokemon BentoBox</h2>
+                        <p class="text-secondary mb-4">A responsive, Bento-style Pokémon gallery built with clean layouts, custom typography, and hover animations.</p>
+                        <ul class="list-unstyled d-flex flex-wrap gap-2 mb-4">
+                            <li class="badge tag rounded-pill border fw-semibold">HTML</li>
+                            <li class="badge tag rounded-pill border fw-semibold">Bootstrap 5</li>
+                            <li class="badge tag rounded-pill border fw-semibold">JavaScript</li>
+                        </ul>
+                        <a class="btn btn-theme btn-lg rounded-pill fw-semibold px-4" href="Project-1_BentoBox/BentoBox.html">View project &rarr;</a>
+                    </div>
+                </div>
             </div>
+        </article>
 
-            <div class="col">
-                <a class="card project-card h-100 text-decoration-none text-light p-0 overflow-hidden" href="Project-2_JSONArray/json.html">
-                    <div style="height: 180px; min-height: 180px; max-height: 180px;" class="overflow-hidden bg-black">
-                        <img src="Project-2_JSONArray/assets2/images2/JSON_Array.png" alt="JSON Array" class="w-100 h-100 object-fit-cover" draggable="false">
-                    </div>
-                    
-                    <div class="card-body d-flex flex-column justify-content-between p-3">
-                        <div>
-                            <h2 class="card-title h5 fw-bold mb-2">JSON Array</h2>
-                            <p class="card-text text-secondary small">An application of using JSON Array to the website with the data in the script data.</p>
-                        </div>
-                        <div class="mt-4 d-flex gap-1 flex-wrap align-items-center">
-                            <span class="tag">HTML</span>
-                            <span class="tag">Bootstrap 5</span>
-                            <span class="tag">Javascript</span>
-                            <span class="ms-auto tag">Explore &rarr;</span>
+        <article class="card project json rounded-4 shadow-lg mb-4">
+            <div class="card-body p-3 p-md-4 p-lg-5">
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-md-7 order-md-2">
+                        <div class="frame p-3">
+                            <div class="ratio bg-black overflow-hidden" style="--bs-aspect-ratio: 62.5%;">
+                                <img src="Project-2_JSONArray/assets2/images2/JSON_Array.png" alt="JSON Array project" class="object-fit-cover" draggable="false">
+                            </div>
                         </div>
                     </div>
-                </a>
+                    <div class="col-md-5 order-md-1">
+                        <h2 class="h1 fw-bold mb-3">JSON Array</h2>
+                        <p class="text-secondary mb-4">A site that loads its content from a JSON array kept in a script file, so the data and the layout stay separate.</p>
+                        <ul class="list-unstyled d-flex flex-wrap gap-2 mb-4">
+                            <li class="badge tag rounded-pill border fw-semibold">HTML</li>
+                            <li class="badge tag rounded-pill border fw-semibold">Bootstrap 5</li>
+                            <li class="badge tag rounded-pill border fw-semibold">JavaScript</li>
+                        </ul>
+                        <a class="btn btn-theme btn-lg rounded-pill fw-semibold px-4" href="Project-2_JSONArray/json.html">View project &rarr;</a>
+                    </div>
+                </div>
             </div>
+        </article>
 
-            <div class="col">
-                <a class="card project-card h-100 text-decoration-none text-light p-0 overflow-hidden" href="Midterm_API/API.html">
-                    <div style="height: 180px; min-height: 180px; max-height: 180px;" class="overflow-hidden bg-black">
-                        <img src="Midterm_API/assets3/images3/Valorant_image.png" alt="Midterm API" class="w-100 h-100 object-fit-cover" draggable="false">
-                    </div>
-                    
-                    <div class="card-body d-flex flex-column justify-content-between p-3">
-                        <div>
-                            <h2 class="card-title h5 fw-bold mb-2">Midterm API Application</h2>
-                            <p class="card-text text-secondary small">Website integreation of using API to fetch some data for the websites.</p>
-                        </div>
-                        <div class="mt-4 d-flex gap-1 flex-wrap align-items-center">
-                            <span class="tag">HTML</span>
-                            <span class="tag">Bootstrap 5</span>
-                            <span class="tag">Javascript</span>
-                            <span class="ms-auto tag">Explore &rarr;</span>
+        <article class="card project valorant rounded-4 shadow-lg mb-4">
+            <div class="card-body p-3 p-md-4 p-lg-5">
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-md-7">
+                        <div class="frame p-3">
+                            <div class="ratio bg-black overflow-hidden" style="--bs-aspect-ratio: 62.5%;">
+                                <img src="Midterm_API/assets3/images3/Valorant_image.png" alt="Midterm API application" class="object-fit-cover" draggable="false">
+                            </div>
                         </div>
                     </div>
-                </a>
+                    <div class="col-md-5">
+                        <h2 class="h1 fw-bold mb-3">Midterm API Application</h2>
+                        <p class="text-secondary mb-4">A website that fetches live data from an API and displays it on the page.</p>
+                        <ul class="list-unstyled d-flex flex-wrap gap-2 mb-4">
+                            <li class="badge tag rounded-pill border fw-semibold">HTML</li>
+                            <li class="badge tag rounded-pill border fw-semibold">Bootstrap 5</li>
+                            <li class="badge tag rounded-pill border fw-semibold">JavaScript</li>
+                        </ul>
+                        <a class="btn btn-theme btn-lg rounded-pill fw-semibold px-4" href="Midterm_API/API.html">View project &rarr;</a>
+                    </div>
+                </div>
             </div>
-        </div>
+        </article>
     </main>
+
+    <footer class="container border-top py-4 text-secondary medium">DarkFrame Studio</footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 </body>
