@@ -13,7 +13,6 @@
 </head>
 
 <body>
-
     <div class="container-fluid shadow mb-4" style="background-color: var(--val-red);">
         <div class="container">
             <div class="row align-items-center py-2">
@@ -38,7 +37,7 @@
                         </li>
                         <li class="nav-item d-none d-md-block ms-md-2">
                             <button type="button" class="btn btn-sm btn-outline-light fw-semibold"
-                                data-bs-toggle="modal" data-bs-target="#qrModal">View on phone</button>
+                                data-bs-toggle="modal" data-bs-target="#qrModal">QR</button>
                         </li>
                     </ul>
                 </div>
@@ -122,14 +121,14 @@
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content bg-dark text-white border-secondary">
                 <div class="modal-header border-secondary">
-                    <h5 class="modal-title" id="qrModalLabel">View on phone</h5>
+                    <h5 class="modal-title" id="qrModalLabel">Official Valorant Page</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body text-center">
                     <div class="d-inline-block bg-white p-2 rounded">
                         <img id="qrImage" alt="QR code: scan to open this Valorant page on your phone" width="220" height="220" class="d-block">
                     </div>
-                    <p class="small text-secondary mt-3 mb-0">Scan to view on phone.</p>
+                    <p class="small text-secondary mt-3 mb-0">Scan to go page and start to download the Valorant</p>
                 </div>
             </div>
         </div>
@@ -156,7 +155,7 @@
         const elCurrentPage = document.getElementById("currentPage");
         const elBtnPrev = document.getElementById("btnPrev");
         const elBtnNext = document.getElementById("btnNext");
-        const PUBLIC_URL = "https://vinco2025.github.io/WebDev_Projects/Midterm_API/API.html";
+        const PUBLIC_URL = "https://playvalorant.com/en-us/";
         document.getElementById("qrModal").addEventListener("show.bs.modal", () => {
             const img = document.getElementById("qrImage");
             if (!img.getAttribute("src")) {
