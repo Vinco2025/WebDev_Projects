@@ -8,45 +8,54 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
-    <style>
+
+    <style> 
         .page-header { position: relative; }
+        @media (min-width: 768px) {
+            .page-header {
+                min-height: 160px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 1.5rem !important;
+            }
+        }
+        @media (min-width: 992px) {
+            .page-header { min-height: 200px; }
+        }
         .qr-corner {
             position: absolute;
             top: 0;
             right: 0;
-            padding: 8px 8px 6px;       
+            padding: 8px 8px 6px;
             background: #fff;
             border-radius: 10px;
             text-align: center;
             z-index: 2;
         }
-        @media (min-width: 768px) {
-        .page-header {
-            min-height: 140px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1.5rem !important;
-        }
-        }
-        @media (min-width: 992px) {
-            .page-header { min-height: 168px; }
-        }
-
-        
-        #qrcode { width: 96px; height: 96px; display: block; }
+        .qr-link { display: block; pointer-events: none; user-select: none; -webkit-user-select: none; }
+        #qrcode { width: 110px; height: 110px; display: block; }
         .qr-label {
             display: block;
             margin-top: 6px;
-            font: 700 0.75rem/1 'Plus Jakarta Sans', sans-serif;
+            font: 700 0.75rem/1.25 'Plus Jakarta Sans', sans-serif;
             color: #111;
         }
         @media (min-width: 992px) {
-            #qrcode { width: 120px; height: 120px; }
+            #qrcode { width: 130px; height: 130px; }
             .qr-label { font-size: 0.85rem; }
         }
         @media (max-width: 767.98px) {
-            .qr-corner { display: none; }
+            .page-header {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .qr-corner {
+                position: static;
+                order: 2;
+                margin-top: 1rem;
+            }
         }
         @media (max-width: 991.98px) {
             .container-fluid {
@@ -74,8 +83,10 @@
     <div class="container-fluid py-3">
         <div class="page-header text-center mb-5">
             <div class="qr-corner">
-                <img id="qrcode" alt="QR code: scan to view this gallery on your phone" width="120" height="120">
-                <span class="qr-label">View on phone</span>
+                <div class="qr-link">
+                    <img id="qrcode" alt="QR code: scan to read about today's Pokémon" width="130" height="130" draggable="false">
+                    <span class="qr-label" id="qrLabel">Pokémon of the day</span>
+                </div>
             </div>
             <h1 class="gallery-title mb-0" style="font-family: 'Plus Jakarta Sans', sans-serif;">Pokemon Gallery</h1>
         </div>
@@ -299,13 +310,18 @@
     </div>
 
     <script>
-        const PUBLIC_URL = "https://vinco2025.github.io/WebDev_Projects/Project-1_BentoBox/BentoBox.html";
-        const isLocal = ["localhost", "127.0.0.1", ""].includes(location.hostname)
-                        || location.protocol === "file:";
-        const QR_TARGET = isLocal ? PUBLIC_URL : window.location.href.split("#")[0];
+        const POKEMON = [
+            "Rowlet", "Mimikyu", "Vulpix", "Pikachu", "Eevee", "Bulbasaur", "Slowbro",
+            "Greninja", "Snorlax", "Squirtle", "Sylveon", "Psyduck", "Gyarados", "Gengar"
+        ];
+        const today = new Date();
+        const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+        const pick = POKEMON[dayNumber % POKEMON.length];
+        const pokemonUrl = "https://bulbapedia.bulbagarden.net/wiki/" + pick + "_(Pok%C3%A9mon)";
         document.getElementById("qrcode").src =
-            "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=" +
-            encodeURIComponent(QR_TARGET);
+            "https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&qzone=4&data=" +
+            encodeURIComponent(pokemonUrl);
+        document.getElementById("qrLabel").innerHTML = "Pokémon of the day<br>" + pick;
     </script>
 </body>
 </html>
